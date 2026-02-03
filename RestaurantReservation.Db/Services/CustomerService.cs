@@ -1,0 +1,56 @@
+using Microsoft.EntityFrameworkCore;
+using RestaurantReservation.Db.Models;
+
+namespace RestaurantReservation.Db.Services;
+
+public class CustomerService
+{
+    private readonly RestaurantReservationCoreContext _context;
+
+    public CustomerService(RestaurantReservationCoreContext context)
+    {
+        _context = context;
+    }
+
+    // Create
+    public async Task<Customer> Create(string firstName, string lastName, string? email = null, string? phoneNumber = null)
+    {
+        var customer = new Customer
+        {
+            FirstName = firstName,
+            LastName = lastName,
+            Email = email,
+            PhoneNumber = phoneNumber
+        };
+
+        _context.Customers.Add(customer);
+        await _context.SaveChangesAsync();
+        return customer;
+    }
+
+    // Update
+    public async Task<Customer?> Update(int customerId, string firstName, string lastName, string? email = null, string? phoneNumber = null)
+    {
+        var customer = await _context.Customers.FindAsync(customerId);
+        if (customer == null) return null;
+
+        customer.FirstName = firstName;
+        customer.LastName = lastName;
+        customer.Email = email;
+        customer.PhoneNumber = phoneNumber;
+
+        await _context.SaveChangesAsync();
+        return customer;
+    }
+
+    // Delete
+    public async Task<bool> Delete(int customerId)
+    {
+        var customer = await _context.Customers.FindAsync(customerId);
+        if (customer == null) return false;
+
+        _context.Customers.Remove(customer);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+}

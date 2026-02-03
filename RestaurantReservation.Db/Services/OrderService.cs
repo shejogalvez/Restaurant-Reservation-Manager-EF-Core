@@ -1,0 +1,53 @@
+using Microsoft.EntityFrameworkCore;
+using RestaurantReservation.Db.Models;
+
+namespace RestaurantReservation.Db.Services;
+
+public class OrderService
+{
+    private readonly RestaurantReservationCoreContext _context;
+
+    public OrderService(RestaurantReservationCoreContext context)
+    {
+        _context = context;
+    }
+
+    // Create
+    public async Task<Order> Create(int employeeId, decimal totalAmount, int? reservationId = null)
+    {
+        var order = new Order
+        {
+            EmployeeId = employeeId,
+            ReservationId = reservationId,
+            OrderDate = DateTime.UtcNow,
+            TotalAmount = totalAmount
+        };
+
+        _context.Orders.Add(order);
+        await _context.SaveChangesAsync();
+        return order;
+    }
+
+    // Update
+    public async Task<Order?> Update(int orderId, decimal totalAmount)
+    {
+        var order = await _context.Orders.FindAsync(orderId);
+        if (order == null) return null;
+
+        order.TotalAmount = totalAmount;
+
+        await _context.SaveChangesAsync();
+        return order;
+    }
+
+    // Delete
+    public async Task<bool> Delete(int orderId)
+    {
+        var order = await _context.Orders.FindAsync(orderId);
+        if (order == null) return false;
+
+        _context.Orders.Remove(order);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+}
