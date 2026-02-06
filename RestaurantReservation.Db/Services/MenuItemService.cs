@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
 
@@ -51,5 +52,18 @@ public class MenuItemService
         _context.MenuItems.Remove(menuItem);
         await _context.SaveChangesAsync();
         return true;
+    }
+
+    // Queries
+    /// <summary>
+    /// This method takes a reservation identifier as a parameter and finds the menu items ordered 
+    /// in that specific reservation. 
+    /// </summary>
+    /// <param name="ReservationId">Reservation identifier.</param>
+    public async Task<IReadOnlyCollection<MenuItem>> ListOrderedMenuItems(int ReservationId)
+    {
+        return [.. _context.MenuItems.Where(
+            mi => mi.OrderItems.Any(oi => oi.Order.ReservationId == ReservationId)
+        )];
     }
 }

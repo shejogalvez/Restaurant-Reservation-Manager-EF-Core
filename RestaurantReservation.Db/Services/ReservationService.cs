@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
 
@@ -52,5 +53,28 @@ public class ReservationService
         _context.Reservations.Remove(reservation);
         await _context.SaveChangesAsync();
         return true;
+    }
+
+    // Queries
+    /// <summary>
+    /// This method takes a customer identifier as a parameter and 
+    /// returns a list of reservations made by that particular customer.
+    /// </summary>
+    /// <param name="CustomerId">Customer identifier</param>
+    public async Task<IReadOnlyCollection<Reservation>> GetReservationsByCustomer(int CustomerId)
+    {
+        return [.. _context.Reservations.Where(r => r.CustomerId == CustomerId)];
+    }
+    /// <summary>
+    /// This method takes a reservation identifier as a parameter and lists the orders placed on that 
+    /// specific reservation along with the associated menu items.
+    /// </summary>
+    /// <param name="ReservationId">Reservation identifier</param>
+    public async Task<IReadOnlyCollection<Order>> ListOrdersAndMenuItems(int ReservationId)
+    {
+        return [.. _context.Orders.Include(o => o.OrderItems)
+            .ThenInclude(oi => oi.Item)
+            .Where(r => r.ReservationId == ReservationId)
+        ];
     }
 }

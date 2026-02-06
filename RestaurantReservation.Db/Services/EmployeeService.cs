@@ -52,4 +52,22 @@ public class EmployeeService
         await _context.SaveChangesAsync();
         return true;
     }
+
+    // Queries
+    /// <summary>
+    /// This method retrieves all employees who hold the position of "Manager."
+    /// </summary>
+    public async Task<IReadOnlyCollection<Employee>> ListManagers()
+    {
+        return [.. _context.Employees.Where(e => e.Position == "Manager")];
+    }
+    /// <summary>
+    /// This method takes an employee identifier as a parameter and calculates 
+    /// the average order amount for that specific employee.
+    /// </summary>
+    /// <param name="EmployeeId">Employee identifier</param>
+    public async Task<decimal> CalculateAverageOrderAmount(int EmployeeId)
+    {
+        return await _context.Orders.Where(o => o.EmployeeId == EmployeeId).AverageAsync(o => o.TotalAmount);
+    }
 }
