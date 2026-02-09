@@ -1,11 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace RestaurantReservation.Db.Models;
 
 public partial class RestaurantReservationCoreContext : DbContext
 {
+    IConfiguration appConfig = new ConfigurationBuilder()
+        .SetBasePath(Directory.GetParent(Directory.GetCurrentDirectory())!.FullName)
+        .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true)
+        .Build();
+    
     public RestaurantReservationCoreContext()
     {
     }
@@ -32,8 +38,9 @@ public partial class RestaurantReservationCoreContext : DbContext
     public virtual DbSet<Table> Tables { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-#warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
-        => optionsBuilder.UseSqlServer("Data Source=127.0.0.1;Database=RestaurantReservationCore;User Id=SA;Password=securepassword_456789123;TrustServerCertificate=True");
+    {
+        optionsBuilder.UseSqlServer(appConfig.GetConnectionString("RestaurantDBLocalConnection"));
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
