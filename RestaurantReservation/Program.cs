@@ -140,6 +140,14 @@ class Program
 			Console.WriteLine($"Reservation {r.ReservationId}: Restaurant {r.RestaurantId}, Customer {r.CustomerId}");
 		}
 		Console.WriteLine($"{await ReservationsView.CountAsync()} results found");
+
+		var EmployeesView = await employeeService.ShowEmployeesWithRestaurant();
+		Console.WriteLine("Results from Employees View:");
+		await foreach (var r in EmployeesView)
+		{
+			Console.WriteLine($"Employee {r.EmployeeId}: Restaurant {r.RestaurantId}");
+		}
+		Console.WriteLine($"{await EmployeesView.CountAsync()} results found");
 	}
 
 }

@@ -41,6 +41,8 @@ public partial class RestaurantReservationCoreContext : DbContext
     // views
     public virtual DbSet<ReservationsInfoView> ReservationsInfo { get; set; }
 
+    public virtual DbSet<EmployeesInfoView> EmployeesInfo { get; set; }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         optionsBuilder.UseSqlServer(appConfig.GetConnectionString("RestaurantDBLocalConnection"));

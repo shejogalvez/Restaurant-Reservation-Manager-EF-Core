@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
+using RestaurantReservation.Db.Views;
 
 namespace RestaurantReservation.Db.Services;
 
@@ -69,5 +70,10 @@ public class EmployeeService
     public async Task<decimal> CalculateAverageOrderAmount(int EmployeeId)
     {
         return await _context.Orders.Where(o => o.EmployeeId == EmployeeId).AverageAsync(o => o.TotalAmount);
+    }
+
+    public async Task<IAsyncEnumerable<EmployeesInfoView>> ShowEmployeesWithRestaurant()
+    {
+        return _context.EmployeesInfo.AsAsyncEnumerable();
     }
 }

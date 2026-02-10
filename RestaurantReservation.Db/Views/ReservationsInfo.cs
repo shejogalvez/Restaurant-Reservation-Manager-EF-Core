@@ -1,6 +1,4 @@
-﻿using RestaurantReservation.Db.Models;
-
-namespace RestaurantReservation.Db.Views;
+﻿namespace RestaurantReservation.Db.Views;
 
 public partial class ReservationsInfoView
 {

@@ -9,5 +9,9 @@ public partial class RestaurantReservationCoreContext : DbContext
         modelBuilder.Entity<ReservationsInfoView>()
         .HasNoKey()
         .ToView(nameof(ReservationsInfoView));
+
+        modelBuilder.Entity<EmployeesInfoView>()
+        .HasNoKey()
+        .ToView(nameof(EmployeesInfoView));
     }
 }
