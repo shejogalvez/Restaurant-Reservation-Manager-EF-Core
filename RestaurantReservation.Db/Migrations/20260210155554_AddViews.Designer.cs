@@ -12,8 +12,8 @@ using RestaurantReservation.Db.Models;
 namespace RestaurantReservation.Db.Migrations
 {
     [DbContext(typeof(RestaurantReservationCoreContext))]
-    [Migration("20260210142908_AddReservationView")]
-    partial class AddReservationView
+    [Migration("20260210155554_AddViews")]
+    partial class AddViews
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -3503,6 +3503,45 @@ namespace RestaurantReservation.Db.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RestaurantReservation.Db.Views.EmployeesInfoView", b =>
+                {
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EmployeeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OpeningHours")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Position")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RestaurantId")
+                        .HasColumnType("int");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("EmployeesInfoView", (string)null);
+                });
+
             modelBuilder.Entity("RestaurantReservation.Db.Views.ReservationsInfoView", b =>
                 {
                     b.Property<string>("Address")
@@ -3536,9 +3575,8 @@ namespace RestaurantReservation.Db.Migrations
                     b.Property<short>("PartySize")
                         .HasColumnType("smallint");
 
-                    b.Property<string>("ReservationDate")
-                        .IsRequired()
-                        .HasColumnType("datetime");
+                    b.Property<DateTime>("ReservationDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<int>("ReservationId")
                         .HasColumnType("int");
