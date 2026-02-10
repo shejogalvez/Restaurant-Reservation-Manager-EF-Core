@@ -16,7 +16,28 @@ A .NET console application demonstrating **Entity Framework Core** with migratio
 
 ## Setup
 
-1. TODO
+1. build the solution
+2. create a file appsettings.json in the project base folder with the connection string to your SQL Server instance, e.g.:
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=(localdb)\\mssqllocaldb;Database=RestaurantReservationDb;Trusted_Connection=True;"
+  }
+}
+```
+3. create the database and apply migrations:
+
+```bash
+cd RestaurantReservation.Db
+dotnet ef database update
+```
+4. run the console app:
+
+```bash
+cd RestaurantReservation
+dotnet run
+```
 
 ## Features
 
