@@ -148,6 +148,24 @@ class Program
 			Console.WriteLine($"Employee {r.EmployeeId}: Restaurant {r.RestaurantId}");
 		}
 		Console.WriteLine($"{await EmployeesView.CountAsync()} results found");
+
+		// Function call
+		Console.WriteLine($"Restaurant 1 revenue: {restaurantService.CalculateRestaurantRevenue(1)}");
+
+		// context method can be translated to db function
+		var q = context.Restaurants
+		.Where(r => context.CalculateRestaurantRevenue(r.RestaurantId) > 400)
+		.Select(r => new {
+            r.RestaurantId, 
+			TotalRevenue = context.CalculateRestaurantRevenue(r.RestaurantId)
+		})
+		.AsAsyncEnumerable();
+		Console.WriteLine("Restaurants with more revenue than 400:");
+		await foreach (var r in q)
+		{
+			Console.WriteLine($"Restaurant {r.RestaurantId}, total revenue: {r.TotalRevenue}");
+		}
+		Console.WriteLine($"{await EmployeesView.CountAsync()} results found");
 	}
 
 }

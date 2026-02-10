@@ -53,4 +53,10 @@ public class RestaurantService
         await _context.SaveChangesAsync();
         return true;
     }
+
+    // Queries
+    public decimal CalculateRestaurantRevenue(int RestaurantId)
+    {
+        return _context.CalculateRestaurantRevenue(RestaurantId);
+    }
 }
