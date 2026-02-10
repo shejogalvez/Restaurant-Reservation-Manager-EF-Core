@@ -69,13 +69,16 @@ public partial class RestaurantReservationCoreContext : DbContext
         var startDate = new DateTime(2026, 3, 1, 17, 0, 0);
         var reservations = Enumerable.Range(1, 50).Select(i => {
             var restId = ((i - 1) % 5) + 1;
-            var tableForRest = tables.First(t => t.RestaurantId == restId).TableId;
+            var selectableTablesId = tables
+                                    .Where(t => t.RestaurantId == restId)
+                                    .Select(t => t.TableId)
+                                    .ToArray();
             return new Reservation
             {
                 ReservationId = i,
                 CustomerId = ((i - 1) % 40) + 1,
                 RestaurantId = restId,
-                TableId = tableForRest,
+                TableId = selectableTablesId[i % selectableTablesId.Length],
                 ReservationDate = startDate.AddDays((i - 1) / 5).AddHours((i - 1) % 5),
                 PartySize = (short)(((i - 1) % 6) + 1)
             };
@@ -83,23 +86,36 @@ public partial class RestaurantReservationCoreContext : DbContext
         modelBuilder.Entity<Reservation>().HasData(reservations);
 
         // Orders: create 50 orders (one per reservation)
-        var orders = Enumerable.Range(1, 50).Select(i => new Order
-        {
-            OrderId = i,
-            ReservationId = i,
-            EmployeeId = ((i - 1) % 10) + 1,
-            OrderDate = reservations[i - 1].ReservationDate.AddMinutes(15),
-            TotalAmount = Math.Round(10m + (i % 5) * 12.5m, 2)
+        var orders = Enumerable.Range(1, 50).Select(i => {
+            var selectableEmployeesId = employees
+                                    .Where(e => e.RestaurantId == reservations[i - 1].RestaurantId)
+                                    .Select(e => e.EmployeeId)
+                                    .ToArray();
+            return new Order
+            {
+                OrderId = i,
+                ReservationId = i,
+                EmployeeId = selectableEmployeesId[i % selectableEmployeesId.Length],
+                OrderDate = reservations[i - 1].ReservationDate.AddMinutes(15),
+                TotalAmount = Math.Round(10m + (i % 5) * 12.5m, 2)
+            };
         }).ToArray();
         modelBuilder.Entity<Order>().HasData(orders);
 
         // OrderItems (menuorders): 150
-        var orderItems = Enumerable.Range(1, 150).Select(i => new OrderItem
-        {
-            OrderItemId = i,
-            OrderId = ((i - 1) % 50) + 1,
-            ItemId = ((i - 1) % 100) + 1,
-            Quantity = ((i - 1) % 3) + 1
+        var orderItems = Enumerable.Range(1, 150).Select(i => {
+            var OrderId = ((i - 1) % 50) + 1;
+            var selectableItemsId = menuItems
+                                    .Where(mi => mi.RestaurantId == reservations[OrderId - 1].RestaurantId)
+                                    .Select(mi => mi.ItemId)
+                                    .ToArray();
+            return new OrderItem
+            {
+                OrderItemId = i,
+                OrderId = OrderId,
+                ItemId = selectableItemsId[i % selectableItemsId.Length],
+                Quantity = ((i - 1) % 3) + 1
+            };
         }).ToArray();
         modelBuilder.Entity<OrderItem>().HasData(orderItems);
     }
