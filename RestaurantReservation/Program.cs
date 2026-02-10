@@ -166,6 +166,13 @@ class Program
 			Console.WriteLine($"Restaurant {r.RestaurantId}, total revenue: {r.TotalRevenue}");
 		}
 		Console.WriteLine($"{await EmployeesView.CountAsync()} results found");
+
+        var customers = await customerService.GetCustomersWithPartiesGreaterThan(5);
+        var formattedCustomers = string.Join(
+			'\n', 
+			customers.Select(c => $"{c.CustomerId}: {c.FirstName} {c.LastName}")
+		);
+        Console.WriteLine($"customers who have made reservations with a party size greater than 5:\n{formattedCustomers}");
 	}
 
 }

@@ -53,4 +53,10 @@ public class CustomerService
         await _context.SaveChangesAsync();
         return true;
     }
+
+    // Queries
+    public async Task<IReadOnlyCollection<Customer>> GetCustomersWithPartiesGreaterThan(int partySize)
+    {
+       return  [.. _context.Customers.FromSqlInterpolated($"sp_GetCustomersWithPartyGT {partySize}")];
+    }
 }
