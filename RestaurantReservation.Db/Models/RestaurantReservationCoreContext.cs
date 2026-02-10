@@ -182,8 +182,10 @@ public partial class RestaurantReservationCoreContext : DbContext
                 .HasConstraintName("FK__Tables__Restaura__4F7CD00D");
         });
 
-        OnModelCreatingPartial(modelBuilder);
+        OnModelCreatingSeedData(modelBuilder);
+        OnModelCreatingInitializeDbObjects(modelBuilder);
     }
 
-    partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
+    partial void OnModelCreatingSeedData(ModelBuilder modelBuilder);
+    partial void OnModelCreatingInitializeDbObjects(ModelBuilder modelBuilder);
 }

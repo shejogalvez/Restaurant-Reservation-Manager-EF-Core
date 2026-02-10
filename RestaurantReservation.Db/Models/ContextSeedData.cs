@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 namespace RestaurantReservation.Db.Models;
 public partial class RestaurantReservationCoreContext : DbContext
 {
-    partial void OnModelCreatingPartial(ModelBuilder modelBuilder)
+    partial void OnModelCreatingSeedData(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Restaurant>(b =>
         {
