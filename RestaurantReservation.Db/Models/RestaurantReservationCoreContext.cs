@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using RestaurantReservation.Db.Views;
 
 namespace RestaurantReservation.Db.Models;
 
@@ -36,6 +37,9 @@ public partial class RestaurantReservationCoreContext : DbContext
     public virtual DbSet<Restaurant> Restaurants { get; set; }
 
     public virtual DbSet<Table> Tables { get; set; }
+
+    // views
+    public virtual DbSet<ReservationsInfoView> ReservationsInfo { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {

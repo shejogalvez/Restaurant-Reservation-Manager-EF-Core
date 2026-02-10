@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
+using RestaurantReservation.Db.Views;
 
 namespace RestaurantReservation.Db.Services;
 
@@ -76,5 +77,11 @@ public class ReservationService
             .ThenInclude(oi => oi.Item)
             .Where(r => r.ReservationId == ReservationId)
         ];
+    }
+
+    // Views
+    public async Task<IReadOnlyCollection<ReservationsInfoView>> ShowReservationsWithRestaurantsAndCustomers()
+    {
+        return [.. _context.ReservationsInfo];
     }
 }

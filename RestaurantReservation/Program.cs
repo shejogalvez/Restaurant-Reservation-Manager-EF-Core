@@ -1,6 +1,7 @@
 ﻿// See https://aka.ms/new-console-template for more information
 using System;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
 using RestaurantReservation.Db.Services;
 
@@ -131,6 +132,12 @@ class Program
         var averageOrderAmount = await employeeService.CalculateAverageOrderAmount(1);
         Console.WriteLine($"Average order amount for employee 1 is: ${averageOrderAmount}");
         #endregion
+
+		var ReservationsView = await reservationService.ShowReservationsWithRestaurantsAndCustomers();
+		var formattedReservationView = string.Join(
+			'\n', ReservationsView.Select(r => $"- Reservation {r.ReservationId}: Restaurant {r.RestaurantId}, Customer {r.CustomerId}")
+		);
+		Console.WriteLine($"{ReservationsView.Count} Results from reservations View: \n{formattedReservationView}");
 	}
 
 }
