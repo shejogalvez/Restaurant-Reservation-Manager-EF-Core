@@ -80,8 +80,8 @@ public class ReservationService
     }
 
     // Views
-    public async Task<IReadOnlyCollection<ReservationsInfoView>> ShowReservationsWithRestaurantsAndCustomers()
+    public async Task<IAsyncEnumerable<ReservationsInfoView>> ShowReservationsWithRestaurantsAndCustomers()
     {
-        return [.. _context.ReservationsInfo];
+        return _context.ReservationsInfo.AsAsyncEnumerable();
     }
 }

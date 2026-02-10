@@ -134,10 +134,12 @@ class Program
         #endregion
 
 		var ReservationsView = await reservationService.ShowReservationsWithRestaurantsAndCustomers();
-		var formattedReservationView = string.Join(
-			'\n', ReservationsView.Select(r => $"- Reservation {r.ReservationId}: Restaurant {r.RestaurantId}, Customer {r.CustomerId}")
-		);
-		Console.WriteLine($"{ReservationsView.Count} Results from reservations View: \n{formattedReservationView}");
+		Console.WriteLine("Results from reservations View:");
+		await foreach (var r in ReservationsView)
+		{
+			Console.WriteLine($"Reservation {r.ReservationId}: Restaurant {r.RestaurantId}, Customer {r.CustomerId}");
+		}
+		Console.WriteLine($"{await ReservationsView.CountAsync()} results found");
 	}
 
 }
