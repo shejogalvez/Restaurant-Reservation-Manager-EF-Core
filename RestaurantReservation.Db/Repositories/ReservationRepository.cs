@@ -95,6 +95,25 @@ public class ReservationRepository
             .Where(r => r.ReservationId == ReservationId)
         ];
     }
+    public async Task<IReadOnlyCollection<object>> ListOrdersAndMenuItemsv2(int ReservationId)
+    {
+        return [.. _context.Orders
+            .Where(r => r.ReservationId == ReservationId)
+            .Select(o => new
+            {
+                o.OrderId,
+                o.EmployeeId,
+                o.OrderDate,
+                Items = o.OrderItems.Select(oi => new
+                {
+                    oi.ItemId,
+                    oi.Quantity,
+                    oi.Item.Name,
+                    oi.Item.Price
+                }).ToList()
+            })
+        ];
+    }
 
     // Views
     public async Task<IAsyncEnumerable<ReservationsInfoView>> ShowReservationsWithRestaurantsAndCustomers()
