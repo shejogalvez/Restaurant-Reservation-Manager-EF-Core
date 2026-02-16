@@ -2,13 +2,13 @@ using System.Collections.Immutable;
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
 
-namespace RestaurantReservation.Db.Services;
+namespace RestaurantReservation.Db.Repositories;
 
-public class MenuItemService
+public class MenuItemRepository
 {
     private readonly RestaurantReservationCoreContext _context;
 
-    public MenuItemService(RestaurantReservationCoreContext context)
+    public MenuItemRepository(RestaurantReservationCoreContext context)
     {
         _context = context;
     }

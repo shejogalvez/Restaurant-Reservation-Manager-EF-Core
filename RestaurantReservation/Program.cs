@@ -3,7 +3,7 @@ using System;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
-using RestaurantReservation.Db.Services;
+using RestaurantReservation.Db.Repositories;
 
 class Program
 {

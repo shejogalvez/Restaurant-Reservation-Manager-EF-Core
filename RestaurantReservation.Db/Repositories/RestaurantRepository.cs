@@ -1,13 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
 
-namespace RestaurantReservation.Db.Services;
+namespace RestaurantReservation.Db.Repositories;
 
-public class RestaurantService
+public class RestaurantRepository
 {
     private readonly RestaurantReservationCoreContext _context;
 
-    public RestaurantService(RestaurantReservationCoreContext context)
+    public RestaurantRepository(RestaurantReservationCoreContext context)
     {
         _context = context;
     }
