@@ -60,14 +60,15 @@ public class CustomerRepository
         return await _context.Customers.FindAsync(customerId);
     }
 
-    public async Task<(IReadOnlyCollection<Customer>, int)> GetAllPaginated(int pageNumber, int pageSize)
+    public async Task<PaginatedResult<Customer>> GetAllPaginated(int pageNumber, int pageSize)
     {
         var totalCount = await _context.Customers.CountAsync();
         var customers = await _context.Customers
+            .OrderBy(c => c.CustomerId)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
-        return (customers.AsReadOnly(), totalCount);
+        return new PaginatedResult<Customer> { Count = totalCount, Result = customers.AsReadOnly() };
     }
 
     // Queries

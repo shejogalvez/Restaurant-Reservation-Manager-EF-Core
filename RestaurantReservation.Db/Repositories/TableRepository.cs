@@ -55,13 +55,14 @@ public class TableRepository
         return await _context.Tables.FindAsync(tableId);
     }
 
-    public async Task<(IReadOnlyCollection<Table>, int)> GetAllPaginated(int pageNumber, int pageSize)
+    public async Task<PaginatedResult<Table>> GetAllPaginated(int pageNumber, int pageSize)
     {
         var totalCount = await _context.Tables.CountAsync();
         var tables = await _context.Tables
+            .OrderBy(c => c.TableId)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
-        return (tables.AsReadOnly(), totalCount);
+        return new PaginatedResult<Table> { Count = totalCount, Result = tables.AsReadOnly() };
     }
 }

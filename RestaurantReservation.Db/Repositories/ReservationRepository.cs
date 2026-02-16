@@ -62,14 +62,15 @@ public class ReservationRepository
         return await _context.Reservations.FindAsync(reservationId);
     }
 
-    public async Task<(IReadOnlyCollection<Reservation>, int)> GetAllPaginated(int pageNumber, int pageSize)
+    public async Task<PaginatedResult<Reservation>> GetAllPaginated(int pageNumber, int pageSize)
     {
         var totalCount = await _context.Reservations.CountAsync();
         var reservations = await _context.Reservations
+            .OrderBy(c => c.ReservationId)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
-        return (reservations.AsReadOnly(), totalCount);
+        return new PaginatedResult<Reservation> { Count = totalCount, Result = reservations.AsReadOnly() };
     }
 
     // Queries

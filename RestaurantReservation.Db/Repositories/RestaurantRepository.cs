@@ -60,14 +60,15 @@ public class RestaurantRepository
         return await _context.Restaurants.FindAsync(restaurantId);
     }
 
-    public async Task<(IReadOnlyCollection<Restaurant>, int)> GetAllPaginated(int pageNumber, int pageSize)
+    public async Task<PaginatedResult<Restaurant>> GetAllPaginated(int pageNumber, int pageSize)
     {
         var totalCount = await _context.Restaurants.CountAsync();
         var restaurants = await _context.Restaurants
+            .OrderBy(c => c.RestaurantId)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
-        return (restaurants.AsReadOnly(), totalCount);
+        return new PaginatedResult<Restaurant> { Count = totalCount, Result = restaurants.AsReadOnly() };
     }
 
     // Queries

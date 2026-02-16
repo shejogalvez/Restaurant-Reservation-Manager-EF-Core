@@ -60,14 +60,15 @@ public class MenuItemRepository
         return await _context.MenuItems.FindAsync(itemId);
     }
 
-    public async Task<(IReadOnlyCollection<MenuItem>, int)> GetAllPaginated(int pageNumber, int pageSize)
+    public async Task<PaginatedResult<MenuItem>> GetAllPaginated(int pageNumber, int pageSize)
     {
         var totalCount = await _context.MenuItems.CountAsync();
         var items = await _context.MenuItems
+            .OrderBy(c => c.ItemId)
             .Skip((pageNumber - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync();
-        return (items.AsReadOnly(), totalCount);
+        return new PaginatedResult<MenuItem> { Count = totalCount, Result = items.AsReadOnly() };
     }
 
     // Queries
