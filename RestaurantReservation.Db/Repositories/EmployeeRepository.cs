@@ -54,6 +54,22 @@ public class EmployeeRepository
         return true;
     }
 
+    // Read
+    public async Task<Employee?> GetById(int employeeId)
+    {
+        return await _context.Employees.FindAsync(employeeId);
+    }
+
+    public async Task<(IReadOnlyCollection<Employee>, int)> GetAllPaginated(int pageNumber, int pageSize)
+    {
+        var totalCount = await _context.Employees.CountAsync();
+        var employees = await _context.Employees
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+        return (employees.AsReadOnly(), totalCount);
+    }
+
     // Queries
     /// <summary>
     /// This method retrieves all employees who hold the position of "Manager."

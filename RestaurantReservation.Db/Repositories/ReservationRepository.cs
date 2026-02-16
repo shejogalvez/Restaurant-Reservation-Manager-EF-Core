@@ -56,6 +56,22 @@ public class ReservationRepository
         return true;
     }
 
+    // Read
+    public async Task<Reservation?> GetById(int reservationId)
+    {
+        return await _context.Reservations.FindAsync(reservationId);
+    }
+
+    public async Task<(IReadOnlyCollection<Reservation>, int)> GetAllPaginated(int pageNumber, int pageSize)
+    {
+        var totalCount = await _context.Reservations.CountAsync();
+        var reservations = await _context.Reservations
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+        return (reservations.AsReadOnly(), totalCount);
+    }
+
     // Queries
     /// <summary>
     /// This method takes a customer identifier as a parameter and 

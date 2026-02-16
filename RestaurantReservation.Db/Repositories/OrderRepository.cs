@@ -50,4 +50,20 @@ public class OrderRepository
         await _context.SaveChangesAsync();
         return true;
     }
+
+    // Read
+    public async Task<Order?> GetById(int orderId)
+    {
+        return await _context.Orders.FindAsync(orderId);
+    }
+
+    public async Task<(IReadOnlyCollection<Order>, int)> GetAllPaginated(int pageNumber, int pageSize)
+    {
+        var totalCount = await _context.Orders.CountAsync();
+        var orders = await _context.Orders
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+        return (orders.AsReadOnly(), totalCount);
+    }
 }

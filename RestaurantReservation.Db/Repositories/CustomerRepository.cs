@@ -54,6 +54,22 @@ public class CustomerRepository
         return true;
     }
 
+    // Read
+    public async Task<Customer?> GetById(int customerId)
+    {
+        return await _context.Customers.FindAsync(customerId);
+    }
+
+    public async Task<(IReadOnlyCollection<Customer>, int)> GetAllPaginated(int pageNumber, int pageSize)
+    {
+        var totalCount = await _context.Customers.CountAsync();
+        var customers = await _context.Customers
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+        return (customers.AsReadOnly(), totalCount);
+    }
+
     // Queries
     public async Task<IReadOnlyCollection<Customer>> GetCustomersWithPartiesGreaterThan(int partySize)
     {

@@ -54,6 +54,22 @@ public class RestaurantRepository
         return true;
     }
 
+    // Read
+    public async Task<Restaurant?> GetById(int restaurantId)
+    {
+        return await _context.Restaurants.FindAsync(restaurantId);
+    }
+
+    public async Task<(IReadOnlyCollection<Restaurant>, int)> GetAllPaginated(int pageNumber, int pageSize)
+    {
+        var totalCount = await _context.Restaurants.CountAsync();
+        var restaurants = await _context.Restaurants
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+        return (restaurants.AsReadOnly(), totalCount);
+    }
+
     // Queries
     public decimal CalculateRestaurantRevenue(int RestaurantId)
     {

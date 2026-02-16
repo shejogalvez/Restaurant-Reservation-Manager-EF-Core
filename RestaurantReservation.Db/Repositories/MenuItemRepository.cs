@@ -54,6 +54,22 @@ public class MenuItemRepository
         return true;
     }
 
+    // Read
+    public async Task<MenuItem?> GetById(int itemId)
+    {
+        return await _context.MenuItems.FindAsync(itemId);
+    }
+
+    public async Task<(IReadOnlyCollection<MenuItem>, int)> GetAllPaginated(int pageNumber, int pageSize)
+    {
+        var totalCount = await _context.MenuItems.CountAsync();
+        var items = await _context.MenuItems
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+        return (items.AsReadOnly(), totalCount);
+    }
+
     // Queries
     /// <summary>
     /// This method takes a reservation identifier as a parameter and finds the menu items ordered 

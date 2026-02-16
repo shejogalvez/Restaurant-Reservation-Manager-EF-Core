@@ -48,4 +48,20 @@ public class TableRepository
         await _context.SaveChangesAsync();
         return true;
     }
+
+    // Read
+    public async Task<Table?> GetById(int tableId)
+    {
+        return await _context.Tables.FindAsync(tableId);
+    }
+
+    public async Task<(IReadOnlyCollection<Table>, int)> GetAllPaginated(int pageNumber, int pageSize)
+    {
+        var totalCount = await _context.Tables.CountAsync();
+        var tables = await _context.Tables
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+        return (tables.AsReadOnly(), totalCount);
+    }
 }
