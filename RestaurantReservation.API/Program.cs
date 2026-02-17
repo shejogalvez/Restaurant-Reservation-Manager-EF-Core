@@ -76,7 +76,6 @@ apiGroup.MapPost("reservations", async ([FromServices] ReservationRepository rep
 { 
     var reservation = await repository.Create(
         reservationDto.CustomerId,
-        reservationDto.RestaurantId,
         reservationDto.TableId,
         reservationDto.ReservationDate,
         reservationDto.PartySize
@@ -85,17 +84,20 @@ apiGroup.MapPost("reservations", async ([FromServices] ReservationRepository rep
     reservationDto.ReservationId = newId;
     return Results.Created($"reservations/{newId}", reservationDto);
 });
-apiGroup.MapPut("reservations", async ([FromServices] ReservationRepository repository, ReservationDto reservationDto) =>
+apiGroup.MapPut("reservations/{id}", async ([FromServices] ReservationRepository repository, ReservationDto reservationDto, int id) =>
 { 
-    var reservation = await repository.Update(
-        reservationDto.ReservationId,
+    var reservationResult = await repository.Update(
+        id,
+        reservationDto.CustomerId,
         reservationDto.TableId,
         reservationDto.ReservationDate,
         reservationDto.PartySize
     );
-    if (reservation is null)
-        return Results.NotFound("Reservation not found.");
-    return Results.Ok(ReservationDto.FromModel(reservation));
+    if (reservationResult.IsFailure)
+    {
+        return Results.NotFound(CreateProblemDetails(reservationResult.Error, 404));
+    }
+    return Results.Ok(ReservationDto.FromModel(reservationResult.Value));
 });
 apiGroup.MapDelete("reservations/{id}", async ([FromServices] ReservationRepository repository, int id) =>
 { 
@@ -143,3 +145,13 @@ app.MapPost("/login", ([FromServices] IJwtTokenGenerator jwtTokenGenerator, User
 .WithName("Login");
 
 app.Run();
+
+static ProblemDetails CreateProblemDetails(Error error, int statusCode) =>
+new()
+{
+    Status = statusCode,
+    Title = error.Code,
+    Detail = error.Description,
+    Type = $"https://httpstatuses.com/{statusCode}"
+};
+
