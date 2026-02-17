@@ -1,10 +1,16 @@
+using System.Text;
 using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.Tokens;
+using RestaurantReservation.API;
 using RestaurantReservation.API.dto;
 using RestaurantReservation.Db.Models;
 using RestaurantReservation.Db.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
+
+#region Configure Services
 
 // Add services to the container.
 builder.Services.AddDbContext<RestaurantReservationCoreContext>();
@@ -19,6 +25,30 @@ builder.Services.AddOpenApi();
 builder.Services.ConfigureHttpJsonOptions(opt =>
     opt.SerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
 
+var validationParameters = new TokenValidationParameters
+    {
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("jwt_super_ultra_secure_secret_key")),
+        ValidateIssuer = true,
+        ValidateAudience = false,
+        ValidateLifetime = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"]
+    };
+builder.Services.AddSingleton(validationParameters);
+builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options => {
+    options.TokenValidationParameters = validationParameters;
+});
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("Authenticated", policy => policy.RequireAuthenticatedUser());
+});
+
+#endregion
 
 var app = builder.Build();
 
@@ -30,16 +60,19 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Reservations CRUD
-app.MapGet("api/reservations", async ([FromServices] ReservationRepository repository, int? page, int? pageSize) =>
+var apiGroup = app.MapGroup("api/");
+apiGroup.RequireAuthorization();
+
+#region Reservations CRUD
+apiGroup.MapGet("reservations", async ([FromServices] ReservationRepository repository, int? page, int? pageSize) =>
 { 
     return Results.Ok(await repository.GetAllPaginated(page ?? 1, pageSize ?? 10));
 });
-app.MapGet("api/reservations/{id}", async ([FromServices] ReservationRepository repository, int id) =>
+apiGroup.MapGet("reservations/{id}", async ([FromServices] ReservationRepository repository, int id) =>
 { 
     return Results.Ok(await repository.GetById(id));
 });
-app.MapPost("api/reservations", async ([FromServices] ReservationRepository repository, ReservationDto reservationDto) =>
+apiGroup.MapPost("reservations", async ([FromServices] ReservationRepository repository, ReservationDto reservationDto) =>
 { 
     var reservation = await repository.Create(
         reservationDto.CustomerId,
@@ -50,9 +83,9 @@ app.MapPost("api/reservations", async ([FromServices] ReservationRepository repo
     );
     int newId = reservation.ReservationId;
     reservationDto.ReservationId = newId;
-    return Results.Created($"api/reservations/{newId}", reservationDto);
+    return Results.Created($"reservations/{newId}", reservationDto);
 });
-app.MapPut("api/reservations", async ([FromServices] ReservationRepository repository, ReservationDto reservationDto) =>
+apiGroup.MapPut("reservations", async ([FromServices] ReservationRepository repository, ReservationDto reservationDto) =>
 { 
     var reservation = await repository.Update(
         reservationDto.ReservationId,
@@ -61,40 +94,52 @@ app.MapPut("api/reservations", async ([FromServices] ReservationRepository repos
         reservationDto.PartySize
     );
     if (reservation is null)
-        return Results.NotFound();
+        return Results.NotFound("Reservation not found.");
     return Results.Ok(ReservationDto.FromModel(reservation));
 });
-app.MapDelete("api/reservations/{id}", async ([FromServices] ReservationRepository repository, int id) =>
+apiGroup.MapDelete("reservations/{id}", async ([FromServices] ReservationRepository repository, int id) =>
 { 
     return Results.Ok(await repository.Delete(id));
 });
+#endregion
 
-//Queries
-app.MapGet("/api/employees/managers", async ([FromServices] EmployeeRepository repository) =>
+#region Queries
+apiGroup.MapGet("/employees/managers", async ([FromServices] EmployeeRepository repository) =>
 {
     return Results.Ok(await repository.ListManagers());
 });
 
-app.MapGet("/api/reservations/customer/{customerId}", async ([FromServices] ReservationRepository repository, int customerId) =>
+apiGroup.MapGet("/reservations/customer/{customerId}", async ([FromServices] ReservationRepository repository, int customerId) =>
 {
     return Results.Ok(await repository.GetReservationsByCustomer(customerId));
 });
 
-app.MapGet("/api/reservations/{reservationId}/orders", async ([FromServices] ReservationRepository repository, int reservationId) =>
+apiGroup.MapGet("/reservations/{reservationId}/orders", async ([FromServices] ReservationRepository repository, int reservationId) =>
 {
     var result = await repository.ListOrdersAndMenuItemsv2(reservationId);
     return Results.Ok(result);
 });
 
-app.MapGet("/api/reservations/{reservationId}/menu-items", async ([FromServices] MenuItemRepository repository, int reservationId) =>
+apiGroup.MapGet("/reservations/{reservationId}/menu-items", async ([FromServices] MenuItemRepository repository, int reservationId) =>
 {
     return Results.Ok(await repository.ListOrderedMenuItems(reservationId));
 });
 
-app.MapGet("/api/employees/{employeeId}/average-order-amount", async ([FromServices] EmployeeRepository repository, int employeeId) =>
+apiGroup.MapGet("/employees/{employeeId}/average-order-amount", async ([FromServices] EmployeeRepository repository, int employeeId) =>
 {
     return Results.Ok(await repository.CalculateAverageOrderAmount(employeeId));
 });
 
+#endregion
+
+app.MapPost("/login", ([FromServices] IJwtTokenGenerator jwtTokenGenerator, UserDto user) =>
+{
+    // imagine that I created a user schema in DB with roles and stuff
+    if (user.Username != "admin" || user.Password != "admin")
+        return Results.Unauthorized();
+    var token = jwtTokenGenerator.GenerateToken(user.Username, user.Password);
+    return Results.Ok(new { accessToken = token });
+})
+.WithName("Login");
 
 app.Run();
