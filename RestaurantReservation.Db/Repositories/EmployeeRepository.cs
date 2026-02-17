@@ -1,0 +1,79 @@
+using Microsoft.EntityFrameworkCore;
+using RestaurantReservation.Db.Models;
+using RestaurantReservation.Db.Views;
+
+namespace RestaurantReservation.Db.Repositories;
+
+public class EmployeeRepository
+{
+    private readonly RestaurantReservationCoreContext _context;
+
+    public EmployeeRepository(RestaurantReservationCoreContext context)
+    {
+        _context = context;
+    }
+
+    // Create
+    public async Task<Employee> Create(int restaurantId, string firstName, string lastName, string position)
+    {
+        var employee = new Employee
+        {
+            RestaurantId = restaurantId,
+            FirstName = firstName,
+            LastName = lastName,
+            Position = position
+        };
+
+        _context.Employees.Add(employee);
+        await _context.SaveChangesAsync();
+        return employee;
+    }
+
+    // Update
+    public async Task<Employee?> Update(int employeeId, string firstName, string lastName, string position)
+    {
+        var employee = await _context.Employees.FindAsync(employeeId);
+        if (employee == null) return null;
+
+        employee.FirstName = firstName;
+        employee.LastName = lastName;
+        employee.Position = position;
+
+        await _context.SaveChangesAsync();
+        return employee;
+    }
+
+    // Delete
+    public async Task<bool> Delete(int employeeId)
+    {
+        var employee = await _context.Employees.FindAsync(employeeId);
+        if (employee == null) return false;
+
+        _context.Employees.Remove(employee);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    // Queries
+    /// <summary>
+    /// This method retrieves all employees who hold the position of "Manager."
+    /// </summary>
+    public async Task<IReadOnlyCollection<Employee>> ListManagers()
+    {
+        return [.. _context.Employees.Where(e => e.Position == "Manager")];
+    }
+    /// <summary>
+    /// This method takes an employee identifier as a parameter and calculates 
+    /// the average order amount for that specific employee.
+    /// </summary>
+    /// <param name="EmployeeId">Employee identifier</param>
+    public async Task<decimal> CalculateAverageOrderAmount(int EmployeeId)
+    {
+        return await _context.Orders.Where(o => o.EmployeeId == EmployeeId).AverageAsync(o => o.TotalAmount);
+    }
+
+    public async Task<IAsyncEnumerable<EmployeesInfoView>> ShowEmployeesWithRestaurant()
+    {
+        return _context.EmployeesInfo.AsAsyncEnumerable();
+    }
+}

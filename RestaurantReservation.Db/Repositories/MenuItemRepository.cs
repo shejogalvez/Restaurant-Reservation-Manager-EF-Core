@@ -1,0 +1,69 @@
+using System.Collections.Immutable;
+using Microsoft.EntityFrameworkCore;
+using RestaurantReservation.Db.Models;
+
+namespace RestaurantReservation.Db.Repositories;
+
+public class MenuItemRepository
+{
+    private readonly RestaurantReservationCoreContext _context;
+
+    public MenuItemRepository(RestaurantReservationCoreContext context)
+    {
+        _context = context;
+    }
+
+    // Create
+    public async Task<MenuItem> Create(int restaurantId, string name, decimal price, string? description = null)
+    {
+        var menuItem = new MenuItem
+        {
+            RestaurantId = restaurantId,
+            Name = name,
+            Price = price,
+            Description = description
+        };
+
+        _context.MenuItems.Add(menuItem);
+        await _context.SaveChangesAsync();
+        return menuItem;
+    }
+
+    // Update
+    public async Task<MenuItem?> Update(int itemId, string name, decimal price, string? description = null)
+    {
+        var menuItem = await _context.MenuItems.FindAsync(itemId);
+        if (menuItem == null) return null;
+
+        menuItem.Name = name;
+        menuItem.Price = price;
+        menuItem.Description = description;
+
+        await _context.SaveChangesAsync();
+        return menuItem;
+    }
+
+    // Delete
+    public async Task<bool> Delete(int itemId)
+    {
+        var menuItem = await _context.MenuItems.FindAsync(itemId);
+        if (menuItem == null) return false;
+
+        _context.MenuItems.Remove(menuItem);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    // Queries
+    /// <summary>
+    /// This method takes a reservation identifier as a parameter and finds the menu items ordered 
+    /// in that specific reservation. 
+    /// </summary>
+    /// <param name="ReservationId">Reservation identifier.</param>
+    public async Task<IReadOnlyCollection<MenuItem>> ListOrderedMenuItems(int ReservationId)
+    {
+        return [.. _context.MenuItems.Where(
+            mi => mi.OrderItems.Any(oi => oi.Order.ReservationId == ReservationId)
+        )];
+    }
+}
