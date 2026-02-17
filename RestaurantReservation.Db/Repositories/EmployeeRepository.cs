@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
 using RestaurantReservation.Db.Views;
+using RestaurantReservation.Db.Utils;
 
 namespace RestaurantReservation.Db.Repositories;
 
@@ -14,7 +15,7 @@ public class EmployeeRepository
     }
 
     // Create
-    public async Task<Employee> Create(int restaurantId, string firstName, string lastName, string position)
+    public async Task<Result<Employee>> Create(int restaurantId, string firstName, string lastName, string position)
     {
         var employee = new Employee
         {
@@ -25,21 +26,35 @@ public class EmployeeRepository
         };
 
         _context.Employees.Add(employee);
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Error.Failure("DbError", "An error occurred while processing the request. Please try again.");
+        }
         return employee;
     }
 
     // Update
-    public async Task<Employee?> Update(int employeeId, string firstName, string lastName, string position)
+    public async Task<Result<Employee>> Update(int employeeId, string firstName, string lastName, string position)
     {
         var employee = await _context.Employees.FindAsync(employeeId);
-        if (employee == null) return null;
+        if (employee == null) return new NotFoundError("Employee.EmployeeId", "The provided EmployeeId doesn't exist");
 
         employee.FirstName = firstName;
         employee.LastName = lastName;
         employee.Position = position;
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Error.Failure("DbError", "An error occurred while processing the request. Please try again.");
+        }
         return employee;
     }
 

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
+using RestaurantReservation.Db.Utils;
 
 namespace RestaurantReservation.Db.Repositories;
 
@@ -13,7 +14,7 @@ public class CustomerRepository
     }
 
     // Create
-    public async Task<Customer> Create(string firstName, string lastName, string? email = null, string? phoneNumber = null)
+    public async Task<Result<Customer>> Create(string firstName, string lastName, string? email = null, string? phoneNumber = null)
     {
         var customer = new Customer
         {
@@ -24,22 +25,36 @@ public class CustomerRepository
         };
 
         _context.Customers.Add(customer);
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Error.Failure("DbError", "An error occurred while processing the request. Please try again.");
+        }
         return customer;
     }
 
     // Update
-    public async Task<Customer?> Update(int customerId, string firstName, string lastName, string? email = null, string? phoneNumber = null)
+    public async Task<Result<Customer>> Update(int customerId, string firstName, string lastName, string? email = null, string? phoneNumber = null)
     {
         var customer = await _context.Customers.FindAsync(customerId);
-        if (customer == null) return null;
+        if (customer == null) return new NotFoundError("Customer.CustomerId", "The provided CustomerId doesn't exist");
 
         customer.FirstName = firstName;
         customer.LastName = lastName;
         customer.Email = email;
         customer.PhoneNumber = phoneNumber;
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Error.Failure("DbError", "An error occurred while processing the request. Please try again.");
+        }
         return customer;
     }
 

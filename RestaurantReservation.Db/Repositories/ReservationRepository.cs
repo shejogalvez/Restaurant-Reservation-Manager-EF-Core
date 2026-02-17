@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
+using RestaurantReservation.Db.Utils;
 using RestaurantReservation.Db.Views;
 
 namespace RestaurantReservation.Db.Repositories;
@@ -15,33 +16,53 @@ public class ReservationRepository
     }
 
     // Create
-    public async Task<Reservation> Create(int customerId, int restaurantId, int tableId, DateTime reservationDate, short partySize)
+    public async Task<Result<Reservation>> Create(int customerId, int tableId, DateTime reservationDate, short partySize)
     {
+        var table = await _context.Tables.FindAsync(tableId);
+        if (table is null) return new NotFoundError("Reservation.ReservationId", "The provided Reservationid doesn't exist");
         var reservation = new Reservation
         {
             CustomerId = customerId,
-            RestaurantId = restaurantId,
+            RestaurantId = table.RestaurantId,
             TableId = tableId,
             ReservationDate = reservationDate,
             PartySize = partySize
         };
 
         _context.Reservations.Add(reservation);
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Error.Failure("DbError", "An error occurred while creating the reservation. Please try again.");
+        }
         return reservation;
     }
 
     // Update
-    public async Task<Reservation?> Update(int reservationId, int tableId, DateTime reservationDate, short partySize)
+    public async Task<Result<Reservation>> Update(int reservationId, int customerId, int tableId, DateTime reservationDate, short partySize)
     {
         var reservation = await _context.Reservations.FindAsync(reservationId);
-        if (reservation == null) return null;
+        if (reservation == null) return new NotFoundError("Reservation.ReservationId", "The provided Reservationid doesn't exist");
 
+        var table = await _context.Tables.FindAsync(tableId);
+        if (table is null) return new NotFoundError("Reservation.TableId", "The provided TableId doesn't exist");
+        reservation.RestaurantId = table.RestaurantId;
+        reservation.CustomerId = customerId;
         reservation.TableId = tableId;
         reservation.ReservationDate = reservationDate;
         reservation.PartySize = partySize;
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Error.Failure("DbError", "An error occurred while creating the reservation. Please try again.");
+        }
         return reservation;
     }
 

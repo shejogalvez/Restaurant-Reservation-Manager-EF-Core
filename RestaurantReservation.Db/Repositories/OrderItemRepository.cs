@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
+using RestaurantReservation.Db.Utils;
 
 namespace RestaurantReservation.Db.Repositories;
 
@@ -13,7 +14,7 @@ public class OrderItemRepository
     }
 
     // Create
-    public async Task<OrderItem> Create(int orderId, int itemId, int quantity)
+    public async Task<Result<OrderItem>> Create(int orderId, int itemId, int quantity)
     {
         var orderItem = new OrderItem
         {
@@ -23,19 +24,33 @@ public class OrderItemRepository
         };
 
         _context.OrderItems.Add(orderItem);
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Error.Failure("DbError", "An error occurred while processing the request. Please try again.");
+        }
         return orderItem;
     }
 
     // Update
-    public async Task<OrderItem?> Update(int orderItemId, int quantity)
+    public async Task<Result<OrderItem>> Update(int orderItemId, int quantity)
     {
         var orderItem = await _context.OrderItems.FindAsync(orderItemId);
-        if (orderItem == null) return null;
+        if (orderItem == null) return new NotFoundError("OrderItem.OrderItemId", "The provided OrderItemId doesn't exist");
 
         orderItem.Quantity = quantity;
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Error.Failure("DbError", "An error occurred while processing the request. Please try again.");
+        }
         return orderItem;
     }
 

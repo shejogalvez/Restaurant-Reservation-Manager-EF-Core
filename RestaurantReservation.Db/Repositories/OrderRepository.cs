@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
+using RestaurantReservation.Db.Utils;
 
 namespace RestaurantReservation.Db.Repositories;
 
@@ -13,7 +14,7 @@ public class OrderRepository
     }
 
     // Create
-    public async Task<Order> Create(int employeeId, decimal totalAmount, int? reservationId = null)
+    public async Task<Result<Order>> Create(int employeeId, decimal totalAmount, int? reservationId = null)
     {
         var order = new Order
         {
@@ -24,19 +25,33 @@ public class OrderRepository
         };
 
         _context.Orders.Add(order);
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Error.Failure("DbError", "An error occurred while processing the request. Please try again.");
+        }
         return order;
     }
 
     // Update
-    public async Task<Order?> Update(int orderId, decimal totalAmount)
+    public async Task<Result<Order>> Update(int orderId, decimal totalAmount)
     {
         var order = await _context.Orders.FindAsync(orderId);
-        if (order == null) return null;
+        if (order == null) return new NotFoundError("Order.OrderId", "The provided OrderId doesn't exist");
 
         order.TotalAmount = totalAmount;
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Error.Failure("DbError", "An error occurred while processing the request. Please try again.");
+        }
         return order;
     }
 
