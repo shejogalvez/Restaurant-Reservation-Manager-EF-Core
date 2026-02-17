@@ -95,21 +95,25 @@ public class ReservationRepository
             .Where(r => r.ReservationId == ReservationId)
         ];
     }
-    public async Task<IReadOnlyCollection<object>> ListOrdersAndMenuItemsv2(int ReservationId)
+    public async Task<IReadOnlyCollection<OrderWithItems>> ListOrdersAndMenuItemsv2(int ReservationId)
     {
         return [.. _context.Orders
             .Where(r => r.ReservationId == ReservationId)
-            .Select(o => new
+            .Select(o => new OrderWithItems()
             {
-                o.OrderId,
-                o.EmployeeId,
-                o.OrderDate,
-                Items = o.OrderItems.Select(oi => new
+                OrderId = o.OrderId,
+                ReservationId = o.ReservationId,
+                EmployeeId = o.EmployeeId,
+                OrderDate = o.OrderDate,
+                TotalAmount = o.TotalAmount,
+                Items = o.OrderItems.Select(oi => new OrderedItems
                 {
-                    oi.ItemId,
-                    oi.Quantity,
-                    oi.Item.Name,
-                    oi.Item.Price
+                    Quantity = oi.Quantity,
+                    ItemId = oi.ItemId,
+                    RestaurantId = oi.Item.RestaurantId,
+                    Name = oi.Item.Name,
+                    Description = oi.Item.Description,
+                    UnitPrice = oi.Item.Price,
                 }).ToList()
             })
         ];
