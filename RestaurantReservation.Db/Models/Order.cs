@@ -7,7 +7,7 @@ public partial class Order
 {
     public int OrderId { get; set; }
 
-    public int? ReservationId { get; set; }
+    public int ReservationId { get; set; }
 
     public int EmployeeId { get; set; }
 
@@ -19,5 +19,5 @@ public partial class Order
 
     public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 
-    public virtual Reservation? Reservation { get; set; }
+    public virtual Reservation Reservation { get; set; } = null!;
 }

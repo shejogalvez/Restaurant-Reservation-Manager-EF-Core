@@ -14,7 +14,7 @@ public class OrderRepository
     }
 
     // Create
-    public async Task<Result<Order>> Create(int employeeId, decimal totalAmount, int? reservationId = null)
+    public async Task<Result<Order>> Create(int employeeId, decimal totalAmount, int reservationId)
     {
         var order = new Order
         {
