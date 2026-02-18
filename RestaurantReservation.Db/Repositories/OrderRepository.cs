@@ -16,6 +16,8 @@ public class OrderRepository
     // Create
     public async Task<Result<Order>> Create(int employeeId, decimal totalAmount, int reservationId)
     {
+        var reservation = await _context.Reservations.FindAsync(reservationId);
+        if (reservation == null) return new NotFoundError("Order.ReservationId", "The provided ReservationId doesn't exist");
         var order = new Order
         {
             EmployeeId = employeeId,

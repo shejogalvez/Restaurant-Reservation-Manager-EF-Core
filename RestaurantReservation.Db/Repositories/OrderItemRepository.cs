@@ -16,6 +16,14 @@ public class OrderItemRepository
     // Create
     public async Task<Result<OrderItem>> Create(int orderId, int itemId, int quantity)
     {
+        var order = await _context.Orders.Include(x => x.Reservation).Where(x => x.OrderId == orderId).FirstOrDefaultAsync();
+        if (order == null) return new NotFoundError("OrderItem.OrderId", "The provided OrderId doesn't exist");
+        var item = await _context.MenuItems.FindAsync(itemId);
+        if (item == null) return new NotFoundError("OrderItem.ItemId", "The provided ItemId doesn't exist");
+        if (order.Reservation.RestaurantId != item.RestaurantId) 
+        {
+            return new ConflictError("OrderItem.RestaurantId", "Cannot order from a restaurant an item not from that restaurant");
+        }
         var orderItem = new OrderItem
         {
             OrderId = orderId,

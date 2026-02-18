@@ -19,7 +19,9 @@ public class ReservationRepository
     public async Task<Result<Reservation>> Create(int customerId, int tableId, DateTime reservationDate, short partySize)
     {
         var table = await _context.Tables.FindAsync(tableId);
-        if (table is null) return new NotFoundError("Reservation.ReservationId", "The provided Reservationid doesn't exist");
+        if (table is null) return new NotFoundError("Reservation.TableId", "The provided TableId doesn't exist");
+        var Customer = await _context.Customers.FindAsync(tableId);
+        if (Customer is null) return new NotFoundError("Reservation.CustomerId", "The provided Customerid doesn't exist");
         var reservation = new Reservation
         {
             CustomerId = customerId,

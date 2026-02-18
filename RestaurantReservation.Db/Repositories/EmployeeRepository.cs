@@ -17,6 +17,8 @@ public class EmployeeRepository
     // Create
     public async Task<Result<Employee>> Create(int restaurantId, string firstName, string lastName, string position)
     {
+        var restaurant = await _context.Restaurants.FindAsync(restaurantId);
+        if (restaurant == null) return new NotFoundError("Restaurant.RestaurantId", "The provided RestaurantId doesn't exist");
         var employee = new Employee
         {
             RestaurantId = restaurantId,

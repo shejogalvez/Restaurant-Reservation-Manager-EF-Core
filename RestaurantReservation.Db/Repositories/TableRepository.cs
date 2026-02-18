@@ -16,6 +16,8 @@ public class TableRepository
     // Create
     public async Task<Result<Table>> Create(int restaurantId, short capacity)
     {
+        var restaurant = await _context.Restaurants.FindAsync(restaurantId);
+        if (restaurant == null) return new NotFoundError("Restaurant.RestaurantId", "The provided RestaurantId doesn't exist");
         var table = new Table
         {
             RestaurantId = restaurantId,

@@ -17,6 +17,8 @@ public class MenuItemRepository
     // Create
     public async Task<Result<MenuItem>> Create(int restaurantId, string name, decimal price, string? description = null)
     {
+        var restaurant = await _context.Restaurants.FindAsync(restaurantId);
+        if (restaurant == null) return new NotFoundError("Restaurant.RestaurantId", "The provided RestaurantId doesn't exist");
         var menuItem = new MenuItem
         {
             RestaurantId = restaurantId,
