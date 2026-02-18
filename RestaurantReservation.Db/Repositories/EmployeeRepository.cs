@@ -101,8 +101,12 @@ public class EmployeeRepository
     /// the average order amount for that specific employee.
     /// </summary>
     /// <param name="EmployeeId">Employee identifier</param>
-    public async Task<decimal> CalculateAverageOrderAmount(int EmployeeId)
+    public async Task<Result<decimal>> CalculateAverageOrderAmount(int EmployeeId)
     {
+        if (!await _context.Orders.AnyAsync(o => o.EmployeeId == EmployeeId))
+        {
+            return new NotFoundError("Order.EmployeeId", "There are no orders associated with the provided EmployeeId");
+        }
         return await _context.Orders.Where(o => o.EmployeeId == EmployeeId).AverageAsync(o => o.TotalAmount);
     }
 

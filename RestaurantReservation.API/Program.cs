@@ -2,8 +2,11 @@ using System.Text;
 using System.Text.Json.Serialization;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
+using NSwag;
+using NSwag.Generation.Processors.Security;
 using RestaurantReservation.API;
 using RestaurantReservation.API.dto;
 using RestaurantReservation.Db.Models;
@@ -21,7 +24,32 @@ builder.Services.AddScoped<EmployeeRepository>();
 builder.Services.AddScoped<MenuItemRepository>();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddOpenApiDocument(options => {
+    options.DocumentName = "v1";
+    options.PostProcess = document =>
+    {
+        document.Info = new OpenApiInfo
+        {
+            Version = "v1",
+            Title = "Restaurant Reservation API",
+            Description = "An ASP.NET Core Web API for managing Restaurant Reservations",
+            License = new OpenApiLicense
+            {
+                Name = "MIT License",
+                Url = "https://mit-license.org"
+            }
+        };
+    };
+    options.DocumentProcessors.Add(new SecurityDefinitionAppender("JWT Token",
+        new OpenApiSecurityScheme {
+            Type = OpenApiSecuritySchemeType.ApiKey,
+            Name = "Authorization",
+            Description = "Copy 'Bearer ' + valid JWT token into field",
+            In = OpenApiSecurityApiKeyLocation.Header
+        }
+    ));
+});
 
 // Handle circular references in JSON serialization
 builder.Services.ConfigureHttpJsonOptions(opt =>
@@ -60,7 +88,8 @@ var app = builder.Build();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.UseOpenApi();
+    app.UseSwaggerUi();
 }
 
 app.UseHttpsRedirection();
@@ -69,21 +98,31 @@ var apiGroup = app.MapGroup("api/");
 apiGroup.RequireAuthorization();
 
 #region Reservations CRUD
-apiGroup.MapGet("reservations", async ([FromServices] ReservationRepository repository, int? page, int? pageSize) =>
+apiGroup.MapGet("reservations",
+[ProducesResponseType<PaginatedResult<Reservation>>(200, Description = "List of reservation of size {pageSize}")]
+async ([FromServices] ReservationRepository repository, int page=1, int pageSize=10) =>
 {
-    return Results.Ok(await repository.GetAllPaginated(page ?? 1, pageSize ?? 10));
+    var result = await repository.GetAllPaginated(page, pageSize);
+    return TypedResults.Ok(new PaginatedResult<ReservationDto> { Count = result.Count, Result = [.. result.Result.Select(r => ReservationDto.FromModel(r))] });
 });
-apiGroup.MapGet("reservations/{id}", async ([FromServices] ReservationRepository repository, int id) =>
+apiGroup.MapGet("reservations/{id}", async Task<Results<Ok<ReservationDto>, NotFound<ProblemDetails>>> 
+    ([FromServices] ReservationRepository repository, int id) =>
 {
-    return Results.Ok(await repository.GetById(id));
+    var result = await repository.GetById(id);
+    if (result is null) 
+    {
+        return TypedResults.NotFound(CreateProblemDetails(new Error("Reservation.ReservationId", "The provided Reservationid doesn't exist"), 404));
+    }
+    return TypedResults.Ok(ReservationDto.FromModel(result));
 });
-apiGroup.MapPost("reservations", async ([FromServices] ReservationRepository repository, ReservationDto reservationDto,
-    IValidator<ReservationDto> validator) =>
+apiGroup.MapPost("reservations", 
+    async Task<Results<Created<ReservationDto>, NotFound<ProblemDetails>, InternalServerError<ProblemDetails>, ValidationProblem>>
+    ([FromServices] ReservationRepository repository, ReservationDto reservationDto, IValidator<ReservationDto> validator) =>
 {
     var validationResult = validator.Validate(reservationDto);
     if (!validationResult.IsValid)
     {
-        return Results.Problem(new HttpValidationProblemDetails(validationResult.ToDictionary()));
+        return TypedResults.ValidationProblem(validationResult.ToDictionary());
     }
 
     var reservationResult = await repository.Create(
@@ -94,20 +133,25 @@ apiGroup.MapPost("reservations", async ([FromServices] ReservationRepository rep
     );
     if (reservationResult.IsFailure)
     {
-        return Results.NotFound(CreateProblemDetails(reservationResult.Error, 404));
+        return reservationResult.Error switch
+        {
+            NotFoundError e => TypedResults.NotFound(CreateProblemDetails(e, 404)),
+            Error e => TypedResults.InternalServerError(CreateProblemDetails(e, 500)),
+        };
     }
     var reservation = reservationResult.Value;
     int newId = reservation.ReservationId;
     reservationDto.ReservationId = newId;
-    return Results.Created($"reservations/{newId}", reservationDto);
+    return TypedResults.Created($"reservations/{newId}", reservationDto);
 });
-apiGroup.MapPut("reservations/{id}", async ([FromServices] ReservationRepository repository, ReservationDto reservationDto,
-    int id, IValidator<ReservationDto> validator) =>
+apiGroup.MapPut("reservations/{id}", 
+    async Task<Results<Ok<ReservationDto>, NotFound<ProblemDetails>, InternalServerError<ProblemDetails>, ValidationProblem>>
+    ([FromServices] ReservationRepository repository, ReservationDto reservationDto, int id, IValidator<ReservationDto> validator) =>
 {
     var validationResult = validator.Validate(reservationDto);
     if (!validationResult.IsValid)
     {
-        return Results.Problem(new HttpValidationProblemDetails(validationResult.ToDictionary()));
+        return TypedResults.ValidationProblem(validationResult.ToDictionary());
     }
 
     var reservationResult = await repository.Update(
@@ -119,41 +163,54 @@ apiGroup.MapPut("reservations/{id}", async ([FromServices] ReservationRepository
     );
     if (reservationResult.IsFailure)
     {
-        return Results.NotFound(CreateProblemDetails(reservationResult.Error, 404));
+        return reservationResult.Error switch
+        {
+            NotFoundError e => TypedResults.NotFound(CreateProblemDetails(e, 404)),
+            Error e => TypedResults.InternalServerError(CreateProblemDetails(e, 500)),
+        };
     }
-    return Results.Ok(ReservationDto.FromModel(reservationResult.Value));
+    return TypedResults.Ok(ReservationDto.FromModel(reservationResult.Value));
 });
 apiGroup.MapDelete("reservations/{id}", async ([FromServices] ReservationRepository repository, int id) =>
 {
-    return Results.Ok(await repository.Delete(id));
+    return TypedResults.Ok(await repository.Delete(id));
 });
 #endregion
 
 #region Queries
 apiGroup.MapGet("/employees/managers", async ([FromServices] EmployeeRepository repository) =>
 {
-    return Results.Ok(await repository.ListManagers());
+    var result = await repository.ListManagers();
+    return TypedResults.Ok(result.Select(e => EmployeeDto.FromModel(e)));
 });
 
 apiGroup.MapGet("/reservations/customer/{customerId}", async ([FromServices] ReservationRepository repository, int customerId) =>
 {
-    return Results.Ok(await repository.GetReservationsByCustomer(customerId));
+    var result = await repository.GetReservationsByCustomer(customerId);
+    return TypedResults.Ok(result.Select(e => ReservationDto.FromModel(e)));
 });
 
 apiGroup.MapGet("/reservations/{reservationId}/orders", async ([FromServices] ReservationRepository repository, int reservationId) =>
 {
     var result = await repository.ListOrdersAndMenuItemsv2(reservationId);
-    return Results.Ok(result);
+    return TypedResults.Ok(result);
 });
 
 apiGroup.MapGet("/reservations/{reservationId}/menu-items", async ([FromServices] MenuItemRepository repository, int reservationId) =>
 {
-    return Results.Ok(await repository.ListOrderedMenuItems(reservationId));
+    var result = await repository.ListOrderedMenuItems(reservationId);
+    return TypedResults.Ok(result.Select(i => MenuItemDto.FromModel(i)));
 });
 
-apiGroup.MapGet("/employees/{employeeId}/average-order-amount", async ([FromServices] EmployeeRepository repository, int employeeId) =>
+apiGroup.MapGet("/employees/{employeeId}/average-order-amount", async Task<Results<Ok<decimal>, NotFound<ProblemDetails>>>
+    ([FromServices] EmployeeRepository repository, int employeeId) =>
 {
-    return Results.Ok(await repository.CalculateAverageOrderAmount(employeeId));
+    var result = await repository.CalculateAverageOrderAmount(employeeId);
+    if (result.IsFailure)
+    {
+        return TypedResults.NotFound(CreateProblemDetails(result.Error, 404));
+    }
+    return TypedResults.Ok(result.Value);
 });
 
 #endregion

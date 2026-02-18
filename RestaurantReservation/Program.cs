@@ -130,7 +130,7 @@ class Program
         Console.WriteLine($"Customer 5 reservations: \n{formattedOrderedMenuitems}");
 
         var averageOrderAmount = await employeeRepository.CalculateAverageOrderAmount(1);
-        Console.WriteLine($"Average order amount for employee 1 is: ${averageOrderAmount}");
+        Console.WriteLine($"Average order amount for employee 1 is: ${averageOrderAmount.Value}");
         #endregion
 
 		var ReservationsView = await reservationRepository.ShowReservationsWithRestaurantsAndCustomers();
