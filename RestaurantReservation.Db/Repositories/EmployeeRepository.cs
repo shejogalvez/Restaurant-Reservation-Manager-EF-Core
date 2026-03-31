@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using RestaurantReservation.Db.Models;
 using RestaurantReservation.Db.Views;
+using RestaurantReservation.Db.Utils;
 
 namespace RestaurantReservation.Db.Repositories;
 
@@ -14,8 +15,10 @@ public class EmployeeRepository
     }
 
     // Create
-    public async Task<Employee> Create(int restaurantId, string firstName, string lastName, string position)
+    public async Task<Result<Employee>> Create(int restaurantId, string firstName, string lastName, string position)
     {
+        var restaurant = await _context.Restaurants.FindAsync(restaurantId);
+        if (restaurant == null) return new NotFoundError("Restaurant.RestaurantId", "The provided RestaurantId doesn't exist");
         var employee = new Employee
         {
             RestaurantId = restaurantId,
@@ -25,21 +28,35 @@ public class EmployeeRepository
         };
 
         _context.Employees.Add(employee);
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Error.Failure("DbError", "An error occurred while processing the request. Please try again.");
+        }
         return employee;
     }
 
     // Update
-    public async Task<Employee?> Update(int employeeId, string firstName, string lastName, string position)
+    public async Task<Result<Employee>> Update(int employeeId, string firstName, string lastName, string position)
     {
         var employee = await _context.Employees.FindAsync(employeeId);
-        if (employee == null) return null;
+        if (employee == null) return new NotFoundError("Employee.EmployeeId", "The provided EmployeeId doesn't exist");
 
         employee.FirstName = firstName;
         employee.LastName = lastName;
         employee.Position = position;
 
-        await _context.SaveChangesAsync();
+        try
+        {
+            await _context.SaveChangesAsync();
+        }
+        catch (DbUpdateException)
+        {
+            return Error.Failure("DbError", "An error occurred while processing the request. Please try again.");
+        }
         return employee;
     }
 
@@ -52,6 +69,23 @@ public class EmployeeRepository
         _context.Employees.Remove(employee);
         await _context.SaveChangesAsync();
         return true;
+    }
+
+    // Read
+    public async Task<Employee?> GetById(int employeeId)
+    {
+        return await _context.Employees.FindAsync(employeeId);
+    }
+
+    public async Task<PaginatedResult<Employee>> GetAllPaginated(int pageNumber, int pageSize)
+    {
+        var totalCount = await _context.Employees.CountAsync();
+        var employees = await _context.Employees
+            .OrderBy(c => c.EmployeeId)
+            .Skip((pageNumber - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+        return new PaginatedResult<Employee> { Count = totalCount, Result = employees.AsReadOnly() };
     }
 
     // Queries
@@ -67,8 +101,12 @@ public class EmployeeRepository
     /// the average order amount for that specific employee.
     /// </summary>
     /// <param name="EmployeeId">Employee identifier</param>
-    public async Task<decimal> CalculateAverageOrderAmount(int EmployeeId)
+    public async Task<Result<decimal>> CalculateAverageOrderAmount(int EmployeeId)
     {
+        if (!await _context.Orders.AnyAsync(o => o.EmployeeId == EmployeeId))
+        {
+            return new NotFoundError("Order.EmployeeId", "There are no orders associated with the provided EmployeeId");
+        }
         return await _context.Orders.Where(o => o.EmployeeId == EmployeeId).AverageAsync(o => o.TotalAmount);
     }
 

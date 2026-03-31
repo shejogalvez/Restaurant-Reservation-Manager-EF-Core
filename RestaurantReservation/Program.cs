@@ -24,29 +24,29 @@ class Program
 
         #region Create
 		// Create
-		var restaurant = await restaurantRepository.Create("Demo Resto", "123 Demo St", "555-0100", "9am-9pm");
+		var restaurant = (await restaurantRepository.Create("Demo Resto", "123 Demo St", "555-0100", "9am-9pm")).Value;
 		Console.WriteLine($"Created Restaurant {restaurant.RestaurantId}: {restaurant.Name}");
 
-		var table = await tableRepository.Create(restaurant.RestaurantId, 4);
+		var table = (await tableRepository.Create(restaurant.RestaurantId, 4)).Value;
 		Console.WriteLine($"Created Table {table.TableId} (capacity {table.Capacity})");
 
-		var employee = await employeeRepository.Create(restaurant.RestaurantId, "Alice", "Smith", "Server");
+		var employee = (await employeeRepository.Create(restaurant.RestaurantId, "Alice", "Smith", "Server")).Value;
 		Console.WriteLine($"Created Employee {employee.EmployeeId}: {employee.FirstName} {employee.LastName}");
 
-		var menuItem = await menuItemRepository.Create(restaurant.RestaurantId, "Burger", 9.99m, "Tasty burger");
+		var menuItem = (await menuItemRepository.Create(restaurant.RestaurantId, "Burger", 9.99m, "Tasty burger")).Value;
 		Console.WriteLine($"Created MenuItem {menuItem.ItemId}: {menuItem.Name} ${menuItem.Price}");
 
-		var customer = await customerRepository.Create("John", "Doe", "john@example.com", "555-0200");
+		var customer = (await customerRepository.Create("John", "Doe", "john@example.com", "555-0200")).Value;
 		Console.WriteLine($"Created Customer {customer.CustomerId}: {customer.FirstName} {customer.LastName}");
 
 		var reservationDate = DateTime.UtcNow.AddDays(1);
-		var reservation = await reservationRepository.Create(customer.CustomerId, restaurant.RestaurantId, table.TableId, reservationDate, 2);
+		var reservation = (await reservationRepository.Create(customer.CustomerId, table.TableId, reservationDate, 2)).Value;
 		Console.WriteLine($"Created Reservation {reservation.ReservationId} on {reservation.ReservationDate}");
 
-		var order = await orderRepository.Create(employee.EmployeeId, 19.98m, reservation.ReservationId);
+		var order = (await orderRepository.Create(employee.EmployeeId, 19.98m, reservation.ReservationId)).Value;
 		Console.WriteLine($"Created Order {order.OrderId} (Total {order.TotalAmount})");
 
-		var orderItem = await orderItemRepository.Create(order.OrderId, menuItem.ItemId, 2);
+		var orderItem = (await orderItemRepository.Create(order.OrderId, menuItem.ItemId, 2)).Value;
 		Console.WriteLine($"Created OrderItem {orderItem.OrderItemId} (Qty {orderItem.Quantity})");
         #endregion
 
@@ -67,7 +67,7 @@ class Program
 		await orderRepository.Update(order.OrderId, 23.00m);
 		Console.WriteLine($"Updated Order Total: {order.TotalAmount}");
 
-		await reservationRepository.Update(reservation.ReservationId, reservation.TableId, reservation.ReservationDate, 3);
+		await reservationRepository.Update(reservation.ReservationId, reservation.TableId, customer.CustomerId, reservation.ReservationDate, 3);
 		Console.WriteLine($"Updated Reservation PartySize: {reservation.PartySize}");
 
 		await employeeRepository.Update(employee.EmployeeId, employee.FirstName, employee.LastName, "Head Server");
@@ -130,7 +130,7 @@ class Program
         Console.WriteLine($"Customer 5 reservations: \n{formattedOrderedMenuitems}");
 
         var averageOrderAmount = await employeeRepository.CalculateAverageOrderAmount(1);
-        Console.WriteLine($"Average order amount for employee 1 is: ${averageOrderAmount}");
+        Console.WriteLine($"Average order amount for employee 1 is: ${averageOrderAmount.Value}");
         #endregion
 
 		var ReservationsView = await reservationRepository.ShowReservationsWithRestaurantsAndCustomers();

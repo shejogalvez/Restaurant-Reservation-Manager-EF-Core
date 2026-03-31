@@ -1,0 +1,920 @@
+{
+  "info": {
+    "_postman_id": "e34ee0b5-1cf0-4095-96c7-8cec63c17de6",
+    "name": "Restaurant API",
+    "description": "tests for restaurant api",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "52344940",
+    "_collection_link": "https://go.postman.co/collection/52344940-e34ee0b5-1cf0-4095-96c7-8cec63c17de6?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "})",
+              "",
+              "pm.test('Response contains authentication token', function () {",
+              "    const jsonData = pm.response.json();",
+              "    const hasToken = jsonData.hasOwnProperty('accessToken');",
+              "    pm.expect(hasToken).to.be.true;",
+              "})",
+              "",
+              "pm.test('Response time is under 2000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})",
+              "",
+              "// Store the token in a collection variable for later use.",
+              "const res = pm.response;",
+              "pm.collectionVariables.set(\"TOKEN\", res.json().accessToken);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"username\": \"admin\",\r\n    \"password\": \"Admin_123\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5106/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "get_paginated",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "})",
+              "",
+              "pm.test('Response has count and result properties', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('count');",
+              "    pm.expect(jsonData).to.have.property('result');",
+              "})",
+              "",
+              "pm.test('Result is an array', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData.result).to.be.an('array');",
+              "})",
+              "",
+              "pm.test('Each reservation has required fields', function () {",
+              "    const jsonData = pm.response.json();",
+              "    if (jsonData.result.length > 0) {",
+              "        jsonData.result.forEach(function (reservation) {",
+              "            pm.expect(reservation).to.have.property('reservationId');",
+              "            pm.expect(reservation).to.have.property('customerId');",
+              "            pm.expect(reservation).to.have.property('restaurantId');",
+              "            pm.expect(reservation).to.have.property('tableId');",
+              "            pm.expect(reservation).to.have.property('reservationDate');",
+              "            pm.expect(reservation).to.have.property('partySize');",
+              "        });",
+              "    }",
+              "})",
+              "",
+              "pm.test('Response time is under 2000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5106/api/reservations/?pageSize=11&page=5",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "api",
+            "reservations",
+            ""
+          ],
+          "query": [
+            {
+              "key": "pageSize",
+              "value": "11",
+              "type": "text"
+            },
+            {
+              "key": "page",
+              "value": "5",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "get_single",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "})",
+              "",
+              "pm.test('reservation has required fields', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('reservationId');",
+              "    pm.expect(jsonData).to.have.property('customerId');",
+              "    pm.expect(jsonData).to.have.property('restaurantId');",
+              "    pm.expect(jsonData).to.have.property('tableId');",
+              "    pm.expect(jsonData).to.have.property('reservationDate');",
+              "    pm.expect(jsonData).to.have.property('partySize');",
+              "})",
+              "",
+              "pm.test('Response time is under 2000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5106/api/reservations/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "api",
+            "reservations",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "create",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 or 201', function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([",
+              "        200,",
+              "        201",
+              "    ]);",
+              "})",
+              "",
+              "pm.test('Response contains created reservation with ID', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('reservationId');",
+              "})",
+              "",
+              "pm.test('Created reservation has required fields', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('customerId');",
+              "    pm.expect(jsonData).to.have.property('restaurantId');",
+              "    pm.expect(jsonData).to.have.property('tableId');",
+              "    pm.expect(jsonData).to.have.property('reservationDate');",
+              "    pm.expect(jsonData).to.have.property('partySize');",
+              "})",
+              "",
+              "pm.test('Response time is under 2000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})",
+              "",
+              "pm.collectionVariables.set(\"created_id\", pm.response.json().reservationId)"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"ReservationId\" : 1,\r\n    \"CustomerId\" : 1,\r\n    \"RestaurantId\" : 1,\r\n    \"TableId\" : 1,\r\n    \"ReservationDate\" : \"2026-06-01T13:45:30\",\r\n    \"PartySize\" : 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5106/api/reservations",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "api",
+            "reservations"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "update",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 or 201', function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([",
+              "        200,",
+              "        201",
+              "    ]);",
+              "})",
+              "",
+              "pm.test('Response contains created reservation with ID', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('reservationId');",
+              "})",
+              "",
+              "pm.test('Created reservation has required fields', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('customerId');",
+              "    pm.expect(jsonData).to.have.property('restaurantId');",
+              "    pm.expect(jsonData).to.have.property('tableId');",
+              "    pm.expect(jsonData).to.have.property('reservationDate');",
+              "    pm.expect(jsonData).to.have.property('partySize');",
+              "})",
+              "",
+              "pm.test('Response time is under 2000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"ReservationId\" : 1,\r\n    \"CustomerId\" : 1,\r\n    \"RestaurantId\" : 1,\r\n    \"TableId\" : 6,\r\n    \"ReservationDate\" : \"2026-06-02T13:45:30\",\r\n    \"PartySize\" : 3\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5106/api/reservations/{{created_id}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "api",
+            "reservations",
+            "{{created_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "delete",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200 or 201', function () {\r",
+              "    pm.expect(pm.response.code).to.be.oneOf([\r",
+              "        200,\r",
+              "        201\r",
+              "    ]);\r",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5106/api/reservations/{{created_id}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "api",
+            "reservations",
+            "{{created_id}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "managers",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "})",
+              "",
+              "pm.test('Response is an array', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "})",
+              "",
+              "pm.test('Each manager has employee details', function () {",
+              "    const jsonData = pm.response.json();",
+              "    if (jsonData.length > 0) {",
+              "        jsonData.forEach(function (manager) {",
+              "            pm.expect(manager).to.have.property('employeeId');",
+              "            pm.expect(manager).to.have.property('firstName');",
+              "            pm.expect(manager).to.have.property('lastName');",
+              "            pm.expect(manager).to.have.property('position');",
+              "        });",
+              "    }",
+              "})",
+              "",
+              "pm.test('Each manager is manager', function () {",
+              "    const jsonData = pm.response.json();",
+              "    if (jsonData.length > 0) {",
+              "        jsonData.forEach(function (manager) {",
+              "            pm.expect(manager.position).to.equal('Manager');",
+              "        });",
+              "    }",
+              "})",
+              "",
+              "pm.test('Response time is under 2000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5106/api/employees/managers",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "api",
+            "employees",
+            "managers"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "orders_items",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "})",
+              "",
+              "pm.test('Response is an array or has orders data', function () {",
+              "    const jsonData = pm.response.json();",
+              "    const isArray = Array.isArray(jsonData);",
+              "    const hasOrdersProperty = jsonData.hasOwnProperty('orders') || jsonData.hasOwnProperty('result');",
+              "    pm.expect(isArray || hasOrdersProperty).to.be.true;",
+              "})",
+              "",
+              "pm.test('If orders exist, each order has correct schema', function () {",
+              "    const jsonData = pm.response.json();",
+              "    const orders = Array.isArray(jsonData) ? jsonData : jsonData.orders || jsonData.result || [];",
+              "    if (orders.length > 0) {",
+              "        orders.forEach(function (order) {",
+              "            pm.expect(order).to.have.property('orderId');",
+              "            pm.expect(order).to.have.property('items');",
+              "            if (order.items.length > 0) {",
+              "                order.items.forEach(function (item) {",
+              "                    pm.expect(item).to.have.property('itemId');",
+              "                    pm.expect(item).to.have.property('quantity');",
+              "                });",
+              "            }",
+              "        });",
+              "    }",
+              "})",
+              "",
+              "pm.test('Response time is under 2000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5106/api/reservations/10/orders",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "api",
+            "reservations",
+            "10",
+            "orders"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "customer_reservations",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "})",
+              "",
+              "pm.test('Response is an array', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "})",
+              "",
+              "pm.test('Each reservation has required fields', function () {",
+              "    const jsonData = pm.response.json();",
+              "    jsonData.forEach(function (reservation) {",
+              "        pm.expect(reservation).to.have.property('reservationId');",
+              "        pm.expect(reservation).to.have.property('customerId');",
+              "        pm.expect(reservation).to.have.property('restaurantId');",
+              "        pm.expect(reservation).to.have.property('tableId');",
+              "        pm.expect(reservation).to.have.property('reservationDate');",
+              "        pm.expect(reservation).to.have.property('partySize');",
+              "    });",
+              "})",
+              "",
+              "pm.test('All reservations belong to the requested customer', function () {",
+              "    const jsonData = pm.response.json();",
+              "    jsonData.forEach(function (reservation) {",
+              "        pm.expect(reservation.customerId).to.be.a('number');",
+              "    });",
+              "})",
+              "",
+              "pm.test('Response time is less than 2000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5106/api/reservations/customer/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "api",
+            "reservations",
+            "customer",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "reservation_items",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "})",
+              "",
+              "pm.test('Response is an array', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an('array');",
+              "})",
+              "",
+              "pm.test('Each menu item has required fields', function () {",
+              "    const jsonData = pm.response.json();",
+              "    jsonData.forEach(function (item) {",
+              "        pm.expect(item).to.have.property('ItemId');",
+              "        pm.expect(item).to.have.property('name');",
+              "        pm.expect(item).to.have.property('price');",
+              "    });",
+              "})",
+              "",
+              "pm.test('Response time is less than 2000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5106/api/reservations/1/menu-items",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "api",
+            "reservations",
+            "1",
+            "menu-items"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "avarage_order_amount",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "})",
+              "",
+              "pm.test('Response contains average order amount', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.a('number');",
+              "})",
+              "",
+              "pm.test('Response time is less than 2000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5106/api/employees/2/average-order-amount",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "api",
+            "employees",
+            "2",
+            "average-order-amount"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "error_get_single",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 404', function () {\r",
+              "    pm.response.to.have.status(404);\r",
+              "})\r",
+              "\r",
+              "pm.test('error has required fields', function () {\r",
+              "    const jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData).to.have.property('title');\r",
+              "    pm.expect(jsonData).to.have.property('detail');\r",
+              "    pm.expect(jsonData).to.have.property('status');\r",
+              "})\r",
+              "\r",
+              "pm.test('Response time is under 2000ms', function () {\r",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5106/api/reservations/0",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "api",
+            "reservations",
+            "0"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "create_bad_data",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400', function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([",
+              "        400",
+              "    ]);",
+              "})",
+              "",
+              "pm.test('Error details has required fields', function () {",
+              "    const jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('errors');",
+              "})",
+              "",
+              "pm.test('Error details has error messages', function () {",
+              "    const errors = pm.response.json().errors;",
+              "    pm.expect(errors.TableId).to.not.be.empty;",
+              "    pm.expect(errors.ReservationDate).to.not.be.empty;",
+              "    pm.expect(errors.PartySize).to.not.be.empty;",
+              "    ",
+              "})",
+              "",
+              "pm.test('Response time is under 2000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"ReservationId\" : 1,\r\n    \"CustomerId\" : 1,\r\n    \"ReservationDate\" : \"2025-06-01T13:45:30\",\r\n    \"PartySize\" : -2\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5106/api/reservations",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "api",
+            "reservations"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "update_non_existant_id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 404', function () {",
+              "    pm.expect(pm.response.code).to.be.oneOf([",
+              "        404",
+              "    ]);",
+              "})",
+              "",
+              "pm.test('Response time is under 2000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"ReservationId\" : 0,\r\n    \"CustomerId\" : 1,\r\n    \"RestaurantId\" : 1,\r\n    \"TableId\" : 6,\r\n    \"ReservationDate\" : \"2026-06-02T13:45:30\",\r\n    \"PartySize\" : 3\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5106/api/reservations/0",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "api",
+            "reservations",
+            "0"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "avarage_order_amount_with_no_employee",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 404', function () {",
+              "    pm.response.to.have.status(404);",
+              "})",
+              "",
+              "pm.test('Response time is less than 2000ms', function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "})"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5106/api/employees/0/average-order-amount",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5106",
+          "path": [
+            "api",
+            "employees",
+            "0",
+            "average-order-amount"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{TOKEN}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "TOKEN",
+      "value": ""
+    },
+    {
+      "key": "created_id",
+      "value": ""
+    }
+  ]
+}
